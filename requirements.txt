@@ -8,3 +8,5 @@ email-validator
 streamlit
 pandas
 requests
+pytest
+httpx
