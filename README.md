@@ -1,88 +1,170 @@
-# JobPilot AI – AI-Powered Job Application Automation System
+# 💼 JobPilot AI
+### AI-Powered Job Application Automation System
 
-JobPilot AI is an AI-powered job application management and automation system designed to simplify the job search process. It helps users manage job applications, analyze job descriptions, categorize job opportunities, generate professional emails, and automate application follow-ups.
+JobPilot AI is an AI-powered job application management and automation platform designed to help job seekers organize applications, analyze job descriptions, categorize opportunities, and generate professional follow-up emails.
 
-## Features
+It combines **FastAPI, PostgreSQL, Streamlit, Ollama, n8n, and Zapier** to provide an integrated job-search workflow.
+
+[![Automated Tests](https://github.com/shivani-tomar10/AI-Powered-Job-Application-Automation-System/actions/workflows/tests.yml/badge.svg)](https://github.com/shivani-tomar10/AI-Powered-Job-Application-Automation-System/actions/workflows/tests.yml)
+
+---
+
+## 🚀 Features
 
 ### 1. Job Application Management
-- Add, view, search, and filter job applications.
-- Update application details and status.
-- Delete application records.
-- Track application activity through a dashboard.
+- Add, view, update, and delete job applications.
+- Store company names, job titles, URLs, locations, statuses, and notes.
+- Search and filter application records.
+- Prevent duplicate applications.
 
-### 2. AI-Powered Job Tools
-- **Job Description Analyzer:** Extracts job titles, company names, technical skills, soft skills, experience, education, and responsibilities.
-- **Job Categorizer:** Classifies job opportunities by job category and experience level.
-- **Email Generator:** Generates professional application follow-up, recruiter follow-up, interview thank-you, and application status inquiry emails.
-- Uses a locally hosted Ollama model to avoid paid AI API usage.
+### 2. AI Job Description Analyzer
+- Analyze job descriptions using AI.
+- Extract technical skills and soft skills.
+- Identify experience and education requirements.
+- Generate a concise job summary.
 
-### 3. Automation
-- **Zapier:** Google Forms → Google Sheets → Gmail notifications.
-- **n8n:** Webhook integration with FastAPI for creating and updating job applications.
-- **Weekly Follow-up Reminders:** Identifies applications that have remained in Applied status for at least seven days and sends email reminders.
+### 3. AI Job Categorizer
+- Categorize job opportunities by role.
+- Identify experience levels such as Intern, Junior, and Senior.
+- Extract matched skills.
+- Generate reasoning for the predicted category.
 
-### 4. Interactive Dashboard
-- Application statistics and metrics.
-- Application status overview.
-- Recent application records.
-- Search and filtering functionality.
-- Integrated AI tools.
+### 4. AI Email Generator
+- Generate professional job application emails.
+- Create application follow-ups and recruiter emails.
+- Support multiple email types.
+- Provide a template fallback when AI generation is unavailable.
 
-## Technology Stack
+### 5. Dashboard and Analytics
+- Track total applications.
+- Monitor application statuses.
+- View application statistics and charts.
+- Manage job-search activity through a Streamlit dashboard.
+
+### 6. Workflow Automation
+- **n8n:** Supports workflow automation and reminders.
+- **Zapier:** Connects form submissions with Google Sheets and Gmail workflows.
+
+### 7. Testing and Continuous Integration
+- Automated API tests using Pytest.
+- SQLite in-memory database for isolated tests.
+- GitHub Actions workflow for automated testing on pushes and pull requests.
+
+---
+
+## 🖥️ Application Screenshots
+
+### Dashboard
+![JobPilot AI Dashboard](screenshots/dashboard.png)
+
+### Application Management
+![Job Application Management](screenshots/applications.png)
+
+### AI Job Description Analyzer
+![AI Job Analyzer](screenshots/ai-job-analyzer.png)
+
+### AI Job Categorizer
+![Job Categorizer](screenshots/job-categorizer.png)
+
+### AI Email Generator
+![Email Generator](screenshots/email-generator.png)
+
+### FastAPI Swagger Documentation
+![API Documentation](screenshots/api-docs.png)
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    U[Job Seeker] --> UI[Streamlit Frontend]
+    UI --> API[FastAPI Backend]
+
+    API --> DB[(PostgreSQL Database)]
+
+    API --> AI[AI Services]
+    AI --> O[Ollama Local LLM]
+
+    API --> N[n8n Automation]
+    Z[Zapier Workflows] --> GS[Google Sheets]
+    Z --> G[Gmail]
+
+    API --> CRUD[Application CRUD Operations]
+    CRUD --> DB
+```
+
+### CI/CD Testing Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[Git Push or Pull Request]
+    B --> C[GitHub Actions]
+    C --> D[Install Dependencies]
+    D --> E[Run Pytest]
+    E --> F{Tests Passed?}
+    F -->|Yes| G[Workflow Successful]
+    F -->|No| H[Workflow Failed]
+```
+
+---
+
+## 🛠️ Technology Stack
 
 | Category | Technologies |
 |---|---|
 | Programming Language | Python |
 | Backend | FastAPI |
 | Frontend | Streamlit |
-| Database | PostgreSQL, SQLAlchemy |
-| AI Integration | Ollama, Qwen 2.5 3B |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| AI / LLM | Ollama |
+| API Documentation | Swagger UI |
 | Automation | n8n, Zapier |
-| API Testing | Swagger UI |
+| Testing | Pytest, HTTPX |
 | Containerization | Docker, Docker Compose |
+| CI/CD | GitHub Actions |
 | Version Control | Git, GitHub |
 
-## Project Architecture
+---
 
-```text
-                       User
-                         |
-                    Streamlit UI
-                         |
-                      FastAPI
-                    /    |     \
-                   /     |      \
-            PostgreSQL   AI    Automation
-                        Ollama   n8n / Zapier
-```
-
-## Project Structure
+## 📁 Project Structure
 
 ```text
 AI-Powered-Job-Application-Automation-System/
 │
 ├── backend/
-│   ├── api/
-│   ├── core/
-│   ├── models/
-│   ├── schemas/
-│   ├── services/
+│   ├── main.py
 │   ├── database.py
 │   ├── init_db.py
-│   └── main.py
-│
-├── frontend/
-│   └── app.py
+│   ├── models/
+│   ├── schemas/
+│   └── services/
 │
 ├── database/
 ├── docker/
 ├── docs/
+│
+├── frontend/
+│   └── app.py
+│
 ├── n8n/
 ├── screenshots/
+│   ├── dashboard.png
+│   ├── applications.png
+│   ├── api-docs.png
+│   ├── ai-job-analyzer.png
+│   ├── job-categorizer.png
+│   └── email-generator.png
+│
 ├── tests/
+│   └── test_api.py
+│
+├── .github/
+│   └── workflows/
+│       └── tests.yml
 │
 ├── .dockerignore
-├── .env.example
 ├── .gitignore
 ├── Dockerfile
 ├── docker-compose.yml
@@ -90,113 +172,198 @@ AI-Powered-Job-Application-Automation-System/
 └── README.md
 ```
 
-## Getting Started
+---
+
+## ⚙️ Installation and Setup
 
 ### Prerequisites
-- Python 3.13 or compatible version
-- Docker Desktop
-- Ollama
-- Git
 
-### 1. Clone the Repository
+Make sure you have installed:
+
+- Python 3.13
+- Docker Desktop and Docker Compose
+- Git
+- Ollama
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/shivani-tomar10/AI-Powered-Job-Application-Automation-System.git
+
 cd AI-Powered-Job-Application-Automation-System
 ```
 
-### 2. Configure Environment Variables
+### 2. Create a virtual environment
 
 ```bash
-cp .env.example .env
+python -m venv venv
 ```
 
-Update `.env` with your own secure PostgreSQL credentials and n8n encryption key.
+Activate it:
 
-**Important:** Never commit your `.env` file or expose its secrets.
+**macOS / Linux**
+```bash
+source venv/bin/activate
+```
 
-### 3. Install the Local AI Model
+**Windows**
+```bash
+venv\Scripts\activate
+```
 
-Install Ollama and download the model:
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file in the project root and configure your PostgreSQL credentials and required automation settings.
+
+Keep your credentials and API keys private. Never commit your `.env` file to GitHub.
+
+### 5. Start Ollama
+
+Install Ollama and download the configured model:
 
 ```bash
 ollama pull qwen2.5:3b
 ```
 
-### 4. Start the Application Using Docker
+Start the Ollama service before using the AI features.
+
+### 6. Run the application
+
+Start the backend:
 
 ```bash
-docker compose up -d --build
+uvicorn backend.main:app --reload
 ```
 
-Check running containers:
+Start the Streamlit frontend in another terminal:
 
 ```bash
-docker compose ps
+streamlit run frontend/app.py
 ```
 
-The backend container connects to Ollama running on the host machine.
+Open the application:
 
-### 5. Access the Application
+- Frontend: http://localhost:8501
+- Backend: http://localhost:8000
+- Swagger UI: http://localhost:8000/docs
 
-| Service | URL |
-|---|---|
-| Streamlit Dashboard | http://localhost:8501 |
-| FastAPI Backend | http://localhost:8000 |
-| Swagger API Documentation | http://localhost:8000/docs |
-| n8n Automation | http://localhost:5678 |
+---
 
-## API Endpoints
+## 🐳 Docker Deployment
+
+JobPilot AI includes Docker and Docker Compose configuration for running its services together.
+
+Start the application:
+
+```bash
+docker compose up --build
+```
+
+Run services in the background:
+
+```bash
+docker compose up --build -d
+```
+
+Stop services:
+
+```bash
+docker compose down
+```
+
+The application uses PostgreSQL, FastAPI, Streamlit, and n8n through the Docker Compose configuration.
+
+**Note:** Ollama runs locally and must be accessible to the backend. Configure its connection appropriately for your environment.
+
+---
+
+## 🔌 API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | API welcome route |
+| GET | `/` | Welcome endpoint |
 | GET | `/health` | Health check |
-| POST | `/applications` | Create an application |
-| GET | `/applications` | Retrieve applications |
-| PATCH | `/applications/{application_id}` | Update an application |
-| DELETE | `/applications/{application_id}` | Delete an application |
 | POST | `/ai/analyze-job` | Analyze a job description |
 | POST | `/ai/categorize-job` | Categorize a job |
-| POST | `/ai/generate-email` | Generate a professional email |
+| POST | `/ai/generate-email` | Generate an email |
+| GET | `/applications` | Retrieve applications |
+| POST | `/applications` | Create an application |
+| PATCH | `/applications/{application_id}` | Update an application |
+| DELETE | `/applications/{application_id}` | Delete an application |
 
-## Automation Workflows
+Explore and test the endpoints using Swagger UI at `/docs`.
 
-### Zapier
-Google Forms → Google Sheets → Gmail notifications.
+---
 
-### n8n
-- Create job applications through FastAPI webhooks.
-- Update application status and send email notifications.
-- Schedule weekly follow-up reminders for pending applications.
+## 🧪 Automated Testing
 
-## Security
+The project includes automated backend API tests using Pytest and FastAPI TestClient.
 
-- Sensitive configuration is stored in environment variables.
-- `.env` is excluded from Git.
-- `.dockerignore` excludes local secrets and development files from the Docker build context.
-- Local Ollama integration avoids requiring a paid AI API key.
+The test suite covers:
 
-## Future Improvements
+- Root and health endpoints.
+- Request validation.
+- Creating and retrieving applications.
+- Duplicate application prevention.
+- Updating and deleting applications.
+- Handling missing application records.
 
-- Resume parsing and job-to-resume matching.
-- Job portal integrations.
-- Enhanced AI-powered job recommendations.
-- Additional application analytics and reporting.
+Run the tests:
 
-## Other Projects
+```bash
+python -m pytest -v
+```
 
-### DocuMind AI – AI-Powered Document Question Answering System
+**Latest verified result:** 10 tests passed.
 
-An AI-powered application that enables users to upload documents and ask questions using Retrieval-Augmented Generation (RAG).
+### GitHub Actions
 
-**GitHub Repository:** [DocuMind-AI](https://github.com/shivani-tomar10/DocuMind-AI)
+The GitHub Actions workflow automatically runs the test suite on pushes and pull requests targeting the `main` branch.
 
-## Author
+[View GitHub Actions](https://github.com/shivani-tomar10/AI-Powered-Job-Application-Automation-System/actions)
+
+---
+
+## 🔐 Security
+
+- Environment variables are used for sensitive configuration.
+- `.env` files are excluded from Git.
+- `.gitignore` and `.dockerignore` help prevent accidental exposure of sensitive files.
+- Database credentials and automation secrets should never be committed to the repository.
+
+---
+
+## 🔮 Future Improvements
+
+- Cloud deployment.
+- Resume parsing and job-resume matching.
+- Job recommendation system.
+- Application status notifications.
+- Enhanced analytics and reporting.
+- Improved AI-generated email workflows.
+- More comprehensive automated testing.
+
+---
+
+## 👩‍💻 Author
 
 **Shivani Tomar**
 
 Aspiring AI/ML Engineer
 
-- **LinkedIn:** https://www.linkedin.com/in/shivani-tomar10/
 - **GitHub:** https://github.com/shivani-tomar10/
+- **LinkedIn:** https://www.linkedin.com/in/shivani-tomar10/
+
+### Other Projects
+
+- [DocuMind-AI](https://github.com/shivani-tomar10/DocuMind-AI)
+
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
