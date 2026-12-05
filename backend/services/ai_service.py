@@ -27,14 +27,13 @@ GROQ_MODEL = os.getenv(
     "openai/gpt-oss-20b"
 )
 
-GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_API_URL = (
+    "https://api.groq.com/openai/v1/chat/completions"
+)
 
 
-def generate_with_groq(
-    instructions: str,
-    prompt: str
-) -> str:
-    """Generate an AI response using the Groq API."""
+def generate_with_groq(instructions: str, prompt: str) -> str:
+    """Generate an AI response using Groq."""
 
     if not GROQ_API_KEY:
         raise RuntimeError(
@@ -64,7 +63,9 @@ def generate_with_groq(
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {GROQ_API_KEY}"
+            "Accept": "application/json",
+            "Authorization": f"Bearer {GROQ_API_KEY}",
+            "User-Agent": "JobPilotAI/1.0"
         },
         method="POST"
     )
@@ -112,10 +113,7 @@ def generate_with_groq(
         ) from error
 
 
-def generate_with_ollama(
-    instructions: str,
-    prompt: str
-) -> str:
+def generate_with_ollama(instructions: str, prompt: str) -> str:
     """Generate an AI response using local Ollama."""
 
     payload = {
@@ -130,7 +128,8 @@ def generate_with_ollama(
         f"{OLLAMA_BASE_URL}/api/generate",
         data=json.dumps(payload).encode("utf-8"),
         headers={
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "User-Agent": "JobPilotAI/1.0"
         },
         method="POST"
     )
@@ -167,22 +166,10 @@ def generate_with_ollama(
         ) from error
 
 
-def generate_ai_response(
-    instructions: str,
-    prompt: str
-) -> str:
-    """
-    Select Groq for hosted deployment when configured.
-    Otherwise, use local Ollama.
-    """
+def generate_ai_response(instructions: str, prompt: str) -> str:
+    """Use Groq when configured; otherwise use local Ollama."""
 
     if GROQ_API_KEY:
-        return generate_with_groq(
-            instructions,
-            prompt
-        )
+        return generate_with_groq(instructions, prompt)
 
-    return generate_with_ollama(
-        instructions,
-        prompt
-    )
+    return generate_with_ollama(instructions, prompt)
