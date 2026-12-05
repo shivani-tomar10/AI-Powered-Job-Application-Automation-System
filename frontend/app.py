@@ -23,12 +23,6 @@ st.set_page_config(
 # CONFIGURATION
 # --------------------------------------------------
 
-# Streamlit Community Cloud:
-# Add API_BASE_URL under App Settings > Secrets.
-#
-# Local development:
-# Set API_BASE_URL in your .env file or use localhost.
-
 try:
     API_BASE_URL = (
         st.secrets.get("API_BASE_URL")
@@ -729,9 +723,7 @@ elif page == "AI Job Analyzer":
 
         else:
 
-            with st.spinner(
-                "Analyzing job description..."
-            ):
+            with st.spinner("Analyzing job description..."):
 
                 result = api_request(
                     "POST",
@@ -750,44 +742,82 @@ elif page == "AI Job Analyzer":
                 )
 
                 st.write(
-                    "**Company:**",
-                    result.get("company_name") or "Not specified"
+                    f"**Company:** "
+                    f"{result.get('company_name') or 'Not specified'}"
                 )
 
-                st.write("**Summary**")
-                st.write(result.get("summary"))
+                st.divider()
+
+                st.subheader("📋 Job Summary")
+
+                st.write(
+                    result.get("summary") or "Not specified"
+                )
 
                 col1, col2 = st.columns(2)
 
                 with col1:
 
-                    st.write("**Technical Skills**")
+                    st.subheader("💻 Technical Skills")
 
-                    st.write(
-                        result.get("technical_skills", [])
+                    technical_skills = result.get(
+                        "technical_skills", []
                     )
 
-                    st.write("**Soft Skills**")
+                    if technical_skills:
 
-                    st.write(
-                        result.get("soft_skills", [])
+                        for skill in technical_skills:
+                            st.markdown(f"- {skill}")
+
+                    else:
+
+                        st.info("No technical skills identified.")
+
+                    st.subheader("🤝 Soft Skills")
+
+                    soft_skills = result.get(
+                        "soft_skills", []
                     )
+
+                    if soft_skills:
+
+                        for skill in soft_skills:
+                            st.markdown(f"- {skill}")
+
+                    else:
+
+                        st.info("No soft skills identified.")
 
                 with col2:
 
-                    st.write("**Experience**")
-                    st.write(result.get("experience"))
+                    st.subheader("💼 Experience")
 
-                    st.write("**Education**")
-                    st.write(result.get("education"))
+                    st.write(
+                        result.get("experience") or "Not specified"
+                    )
 
-                st.write("**Responsibilities**")
+                    st.subheader("🎓 Education")
 
-                for responsibility in result.get(
+                    st.write(
+                        result.get("education") or "Not specified"
+                    )
+
+                st.divider()
+
+                st.subheader("📝 Key Responsibilities")
+
+                responsibilities = result.get(
                     "responsibilities", []
-                ):
+                )
 
-                    st.write(f"• {responsibility}")
+                if responsibilities:
+
+                    for responsibility in responsibilities:
+                        st.markdown(f"- {responsibility}")
+
+                else:
+
+                    st.info("No responsibilities identified.")
 
                 with st.expander("View Complete JSON"):
                     st.json(result)
@@ -826,9 +856,7 @@ elif page == "Job Categorizer":
 
         else:
 
-            with st.spinner(
-                "Categorizing job..."
-            ):
+            with st.spinner("Categorizing job..."):
 
                 result = api_request(
                     "POST",
@@ -932,9 +960,7 @@ elif page == "Email Generator":
 
         else:
 
-            with st.spinner(
-                "Generating professional email..."
-            ):
+            with st.spinner("Generating professional email..."):
 
                 result = api_request(
                     "POST",
