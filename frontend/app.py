@@ -1,3 +1,4 @@
+
 import os
 import requests
 import streamlit as st
@@ -22,10 +23,25 @@ st.set_page_config(
 # CONFIGURATION
 # --------------------------------------------------
 
-API_BASE_URL = os.getenv(
-    "API_BASE_URL",
-    "http://127.0.0.1:8000"
-)
+# Streamlit Community Cloud:
+# Add API_BASE_URL under App Settings > Secrets.
+#
+# Local development:
+# Set API_BASE_URL in your .env file or use localhost.
+
+try:
+    API_BASE_URL = (
+        st.secrets.get("API_BASE_URL")
+        or os.getenv("API_BASE_URL")
+        or "http://127.0.0.1:8000"
+    ).rstrip("/")
+
+except Exception:
+    API_BASE_URL = os.getenv(
+        "API_BASE_URL",
+        "http://127.0.0.1:8000"
+    ).rstrip("/")
+
 
 STATUSES = [
     "Applied",
@@ -64,12 +80,15 @@ def api_request(method, endpoint, **kwargs):
         )
 
         if response.status_code >= 400:
+
             try:
                 error_data = response.json()
+
                 error_message = error_data.get(
                     "detail",
                     response.text
                 )
+
             except ValueError:
                 error_message = response.text
 
@@ -77,6 +96,7 @@ def api_request(method, endpoint, **kwargs):
                 f"API Error ({response.status_code}): "
                 f"{error_message}"
             )
+
             return None
 
         if response.status_code == 204:
@@ -85,21 +105,27 @@ def api_request(method, endpoint, **kwargs):
         return response.json()
 
     except requests.exceptions.ConnectionError:
+
         st.error(
             "Cannot connect to FastAPI. "
-            "Please start your backend server."
+            "Please check whether your backend is running."
         )
+
         return None
 
     except requests.exceptions.Timeout:
+
         st.error(
             "The request timed out. "
-            "Please check whether the backend or Ollama is responding."
+            "The backend may be starting or processing the request."
         )
+
         return None
 
     except requests.exceptions.RequestException as error:
+
         st.error(f"Request failed: {error}")
+
         return None
 
 
@@ -112,6 +138,7 @@ def get_all_applications():
     page = 1
 
     while True:
+
         result = api_request(
             "GET",
             "/applications",
@@ -125,6 +152,7 @@ def get_all_applications():
             return None
 
         applications = result.get("applications", [])
+
         all_applications.extend(applications)
 
         if page >= result.get("total_pages", 1):
@@ -161,8 +189,7 @@ page = st.sidebar.radio(
 st.sidebar.divider()
 
 st.sidebar.caption(
-    "Powered by FastAPI, PostgreSQL, "
-    "Streamlit and Ollama"
+    "Powered by FastAPI, PostgreSQL and Streamlit"
 )
 
 
@@ -212,6 +239,7 @@ if page == "Dashboard":
     left, right = st.columns(2)
 
     with left:
+
         st.subheader("Application Status")
 
         status_data = {
@@ -221,6 +249,7 @@ if page == "Dashboard":
         }
 
         if status_data:
+
             st.bar_chart(
                 pd.DataFrame.from_dict(
                     status_data,
@@ -228,10 +257,13 @@ if page == "Dashboard":
                     columns=["Applications"]
                 )
             )
+
         else:
+
             st.info("No application records available.")
 
     with right:
+
         st.subheader("Job Search Summary")
 
         st.metric("Rejected Applications", rejected)
@@ -280,6 +312,7 @@ if page == "Dashboard":
         )
 
     else:
+
         st.info(
             "You haven't added any applications yet. "
             "Go to Applications to get started."
@@ -368,9 +401,11 @@ elif page == "Applications":
             if submitted:
 
                 if not company_name.strip():
+
                     st.error("Company name is required.")
 
                 elif not job_title.strip():
+
                     st.error("Job title is required.")
 
                 else:
@@ -402,9 +437,11 @@ elif page == "Applications":
                     )
 
                     if result:
+
                         st.success(
                             "Application saved successfully!"
                         )
+
                         st.json(result)
 
 
@@ -475,6 +512,7 @@ elif page == "Applications":
                 )
 
             else:
+
                 st.info("No matching applications found.")
 
 
@@ -588,9 +626,11 @@ elif page == "Applications":
                 if update_submitted:
 
                     if not updated_company.strip():
+
                         st.error("Company name is required.")
 
                     elif not updated_title.strip():
+
                         st.error("Job title is required.")
 
                     else:
@@ -617,9 +657,11 @@ elif page == "Applications":
                         )
 
                         if result:
+
                             st.success(
                                 "Application updated successfully!"
                             )
+
                             st.json(result)
 
             st.divider()
@@ -642,12 +684,15 @@ elif page == "Applications":
                 )
 
                 if result:
+
                     st.success(
                         "Application deleted successfully!"
                     )
+
                     st.rerun()
 
         else:
+
             st.info("No applications available to update or delete.")
 
 
@@ -661,7 +706,7 @@ elif page == "AI Job Analyzer":
 
     st.write(
         "Extract job requirements, skills, education "
-        "and responsibilities using local AI."
+        "and responsibilities using AI."
     )
 
     job_description = st.text_area(
@@ -676,6 +721,7 @@ elif page == "AI Job Analyzer":
     ):
 
         if len(job_description.strip()) < 20:
+
             st.warning(
                 "Please enter a job description "
                 "containing at least 20 characters."
@@ -684,7 +730,7 @@ elif page == "AI Job Analyzer":
         else:
 
             with st.spinner(
-                "Analyzing job description with Ollama..."
+                "Analyzing job description..."
             ):
 
                 result = api_request(
@@ -699,7 +745,9 @@ elif page == "AI Job Analyzer":
 
                 st.success("Analysis completed!")
 
-                st.subheader(result.get("job_title", "Job Analysis"))
+                st.subheader(
+                    result.get("job_title", "Job Analysis")
+                )
 
                 st.write(
                     "**Company:**",
@@ -712,17 +760,21 @@ elif page == "AI Job Analyzer":
                 col1, col2 = st.columns(2)
 
                 with col1:
+
                     st.write("**Technical Skills**")
+
                     st.write(
                         result.get("technical_skills", [])
                     )
 
                     st.write("**Soft Skills**")
+
                     st.write(
                         result.get("soft_skills", [])
                     )
 
                 with col2:
+
                     st.write("**Experience**")
                     st.write(result.get("experience"))
 
@@ -734,6 +786,7 @@ elif page == "AI Job Analyzer":
                 for responsibility in result.get(
                     "responsibilities", []
                 ):
+
                     st.write(f"• {responsibility}")
 
                 with st.expander("View Complete JSON"):
@@ -765,6 +818,7 @@ elif page == "Job Categorizer":
     ):
 
         if len(job_description.strip()) < 20:
+
             st.warning(
                 "Please enter a job description "
                 "containing at least 20 characters."
@@ -773,7 +827,7 @@ elif page == "Job Categorizer":
         else:
 
             with st.spinner(
-                "Categorizing job with Ollama..."
+                "Categorizing job..."
             ):
 
                 result = api_request(
@@ -791,12 +845,14 @@ elif page == "Job Categorizer":
                 col1, col2 = st.columns(2)
 
                 with col1:
+
                     st.metric(
                         "Job Category",
                         result.get("job_category")
                     )
 
                 with col2:
+
                     st.metric(
                         "Experience Level",
                         result.get("experience_level")
@@ -869,6 +925,7 @@ elif page == "Email Generator":
     if generate_email:
 
         if not job_title.strip() or not company_name.strip():
+
             st.warning(
                 "Job title and company name are required."
             )
@@ -938,5 +995,9 @@ st.sidebar.caption(
 )
 
 st.sidebar.caption(
-    "Local AI powered by Ollama"
+    "Backend: Render | Database: Neon"
+)
+
+st.sidebar.caption(
+    "Local AI inference: Ollama"
 )
