@@ -8,93 +8,90 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Ollama configuration for local development
+# Local Ollama configuration
 OLLAMA_BASE_URL = os.getenv(
     "OLLAMA_BASE_URL",
     "http://localhost:11434"
-)
+).rstrip("/")
 
 OLLAMA_MODEL = os.getenv(
     "OLLAMA_MODEL",
     "qwen2.5:3b"
 )
 
-# Gemini configuration for cloud deployment
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+# Hosted Groq configuration
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-GEMINI_MODEL = os.getenv(
-    "GEMINI_MODEL",
-    "gemini-3.5-flash"
+GROQ_MODEL = os.getenv(
+    "GROQ_MODEL",
+    "openai/gpt-oss-20b"
 )
 
-GEMINI_API_URL = (
-    f"https://generativelanguage.googleapis.com/v1beta/"
-    f"models/{GEMINI_MODEL}:generateContent"
-)
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
-def generate_with_gemini(
+def generate_with_groq(
     instructions: str,
     prompt: str
 ) -> str:
-    """Generate an AI response using the Gemini API."""
+    """Generate an AI response using the Groq API."""
+
+    if not GROQ_API_KEY:
+        raise RuntimeError(
+            "GROQ_API_KEY is missing from the environment."
+        )
 
     payload = {
-        "system_instruction": {
-            "parts": [
-                {"text": instructions}
-            ]
-        },
-        "contents": [
+        "model": GROQ_MODEL,
+        "messages": [
             {
-                "parts": [
-                    {"text": prompt}
-                ]
+                "role": "system",
+                "content": instructions
+            },
+            {
+                "role": "user",
+                "content": prompt
             }
         ],
-        "generationConfig": {
-            "temperature": 0.4
+        "temperature": 0.3,
+        "response_format": {
+            "type": "json_object"
         }
     }
 
     request = Request(
-        GEMINI_API_URL,
+        GROQ_API_URL,
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "x-goog-api-key": GEMINI_API_KEY
+            "Authorization": f"Bearer {GROQ_API_KEY}"
         },
         method="POST"
     )
 
     try:
-        with urlopen(request, timeout=180) as response:
+        with urlopen(request, timeout=120) as response:
             result = json.loads(
                 response.read().decode("utf-8")
             )
 
-        candidates = result.get("candidates", [])
+        choices = result.get("choices", [])
 
-        if not candidates:
+        if not choices:
             raise RuntimeError(
-                "Gemini returned no response. "
-                "Please try again."
+                "Groq returned no response. Please try again."
             )
 
-        parts = (
-            candidates[0]
-            .get("content", {})
-            .get("parts", [])
+        generated_text = (
+            choices[0]
+            .get("message", {})
+            .get("content", "")
+            .strip()
         )
-
-        generated_text = "".join(
-            part.get("text", "")
-            for part in parts
-        ).strip()
 
         if not generated_text:
             raise RuntimeError(
-                "Gemini returned an empty response."
+                "Groq returned an empty response."
             )
 
         return generated_text
@@ -106,12 +103,12 @@ def generate_with_gemini(
         )
 
         raise RuntimeError(
-            f"Gemini API error ({error.code}): {details}"
+            f"Groq API error ({error.code}): {details}"
         ) from error
 
     except URLError as error:
         raise RuntimeError(
-            f"Could not connect to Gemini API: {error.reason}"
+            f"Could not connect to Groq API: {error.reason}"
         ) from error
 
 
@@ -121,19 +118,20 @@ def generate_with_ollama(
 ) -> str:
     """Generate an AI response using local Ollama."""
 
-    url = f"{OLLAMA_BASE_URL}/api/generate"
-
     payload = {
         "model": OLLAMA_MODEL,
         "system": instructions,
         "prompt": prompt,
-        "stream": False
+        "stream": False,
+        "format": "json"
     }
 
     request = Request(
-        url,
+        f"{OLLAMA_BASE_URL}/api/generate",
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json"
+        },
         method="POST"
     )
 
@@ -165,7 +163,7 @@ def generate_with_ollama(
     except URLError as error:
         raise RuntimeError(
             "Cannot connect to Ollama. "
-            "Make sure Ollama is running."
+            "Please make sure Ollama is installed and running."
         ) from error
 
 
@@ -174,12 +172,12 @@ def generate_ai_response(
     prompt: str
 ) -> str:
     """
-    Use Gemini when its API key is configured.
+    Select Groq for hosted deployment when configured.
     Otherwise, use local Ollama.
     """
 
-    if GEMINI_API_KEY:
-        return generate_with_gemini(
+    if GROQ_API_KEY:
+        return generate_with_groq(
             instructions,
             prompt
         )
