@@ -3,7 +3,7 @@
 
 JobPilot AI is an AI-powered job application management and automation platform designed to help job seekers organize applications, analyze job descriptions, categorize opportunities, and generate professional follow-up emails.
 
-It combines **FastAPI, PostgreSQL, Streamlit, Ollama, n8n, and Zapier** to provide an integrated job-search workflow.
+It combines **Python, FastAPI, PostgreSQL, Streamlit, Groq, Ollama, n8n, and Zapier** to provide an integrated job-search workflow.
 
 [![Automated Tests](https://github.com/shivani-tomar10/AI-Powered-Job-Application-Automation-System/actions/workflows/tests.yml/badge.svg)](https://github.com/shivani-tomar10/AI-Powered-Job-Application-Automation-System/actions/workflows/tests.yml)
 
@@ -21,7 +21,8 @@ It combines **FastAPI, PostgreSQL, Streamlit, Ollama, n8n, and Zapier** to provi
 - Analyze job descriptions using AI.
 - Extract technical skills and soft skills.
 - Identify experience and education requirements.
-- Generate a concise job summary.
+- Generate concise job summaries.
+- Extract key job responsibilities.
 
 ### 3. AI Job Categorizer
 - Categorize job opportunities by role.
@@ -45,7 +46,16 @@ It combines **FastAPI, PostgreSQL, Streamlit, Ollama, n8n, and Zapier** to provi
 - **n8n:** Supports workflow automation and reminders.
 - **Zapier:** Connects form submissions with Google Sheets and Gmail workflows.
 
-### 7. Testing and Continuous Integration
+### 7. AI Integration
+
+JobPilot AI supports two AI inference options:
+
+- **Groq API:** Cloud-based AI inference for the deployed application.
+- **Ollama:** Local AI inference for development and self-hosted usage.
+
+The application uses Groq when `GROQ_API_KEY` is configured. Otherwise, it uses the locally running Ollama service.
+
+### 8. Testing and Continuous Integration
 - Automated API tests using Pytest.
 - SQLite in-memory database for isolated tests.
 - GitHub Actions workflow for automated testing on pushes and pull requests.
@@ -84,11 +94,14 @@ flowchart TD
     API --> DB[(PostgreSQL Database)]
 
     API --> AI[AI Services]
+
+    AI --> G[Groq Cloud API]
     AI --> O[Ollama Local LLM]
 
     API --> N[n8n Automation]
+
     Z[Zapier Workflows] --> GS[Google Sheets]
-    Z --> G[Gmail]
+    Z --> GM[Gmail]
 
     API --> CRUD[Application CRUD Operations]
     CRUD --> DB
@@ -116,9 +129,9 @@ flowchart TD
 | Programming Language | Python |
 | Backend | FastAPI |
 | Frontend | Streamlit |
-| Database | PostgreSQL |
+| Database | PostgreSQL, SQLite |
 | ORM | SQLAlchemy |
-| AI / LLM | Ollama |
+| AI / LLM | Groq API, Ollama |
 | API Documentation | Swagger UI |
 | Automation | n8n, Zapier |
 | Testing | Pytest, HTTPX |
@@ -183,7 +196,7 @@ Make sure you have installed:
 - Python 3.13
 - Docker Desktop and Docker Compose
 - Git
-- Ollama
+- Ollama (for local AI inference)
 
 ### 1. Clone the repository
 
@@ -219,11 +232,20 @@ pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root and configure your PostgreSQL credentials and required automation settings.
+Create a `.env` file in the project root.
 
-Keep your credentials and API keys private. Never commit your `.env` file to GitHub.
+For local PostgreSQL, configure the database variables required by your environment.
 
-### 5. Start Ollama
+For cloud AI inference, configure:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b
+```
+
+Keep your API keys and database credentials private. Never commit your `.env` file to GitHub.
+
+### 5. Configure local Ollama (optional)
 
 Install Ollama and download the configured model:
 
@@ -231,7 +253,16 @@ Install Ollama and download the configured model:
 ollama pull qwen2.5:3b
 ```
 
-Start the Ollama service before using the AI features.
+Configure the local model if needed:
+
+```env
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=qwen2.5:3b
+```
+
+Start the Ollama service before using local inference.
+
+When `GROQ_API_KEY` is configured, the application selects Groq. Without that key, it uses Ollama.
 
 ### 6. Run the application
 
@@ -279,7 +310,26 @@ docker compose down
 
 The application uses PostgreSQL, FastAPI, Streamlit, and n8n through the Docker Compose configuration.
 
-**Note:** Ollama runs locally and must be accessible to the backend. Configure its connection appropriately for your environment.
+**AI configuration:** For hosted AI inference, configure `GROQ_API_KEY` securely in the backend environment. For local Ollama inference, Ollama must be running and accessible to the backend container.
+
+---
+
+## ☁️ Cloud Deployment
+
+The project has been deployed using free-tier hosting services:
+
+| Component | Platform |
+|---|---|
+| Frontend | Streamlit Community Cloud |
+| Backend API | Render |
+| PostgreSQL Database | Neon |
+| Cloud AI Inference | Groq API |
+
+**Deployment considerations:**
+- Render's free backend service may sleep after inactivity, causing a cold start.
+- Groq API usage is subject to its applicable rate limits.
+- Ollama is intended for local inference and is not hosted as part of the deployed Render service.
+- n8n and Zapier automation workflows are separate from the hosted frontend and backend deployment.
 
 ---
 
@@ -335,19 +385,19 @@ The GitHub Actions workflow automatically runs the test suite on pushes and pull
 - Environment variables are used for sensitive configuration.
 - `.env` files are excluded from Git.
 - `.gitignore` and `.dockerignore` help prevent accidental exposure of sensitive files.
-- Database credentials and automation secrets should never be committed to the repository.
+- Database credentials and API keys should never be committed to the repository.
+- API keys should be configured through secure environment variables.
 
 ---
 
 ## 🔮 Future Improvements
 
-- Cloud deployment.
 - Resume parsing and job-resume matching.
 - Job recommendation system.
 - Application status notifications.
 - Enhanced analytics and reporting.
-- Improved AI-generated email workflows.
 - More comprehensive automated testing.
+- Improved AI-generated email workflows.
 
 ---
 
